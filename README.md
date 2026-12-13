@@ -1,5 +1,9 @@
 # 🏮 Lanternfall — Wardens of the Sunken Bell
 
+[![make.fun · best-turn-based-tactics-game-20261213-1600](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
+[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/jekpotnihye/lanternfall-tactics/rank.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
+[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/jekpotnihye/lanternfall-tactics/reward.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
+
 [![make.fun](https://img.shields.io/badge/make.fun-turn--based%20tactics-ffd166)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600)
 [![play](https://img.shields.io/badge/play-static%20HTML5-37e0c8)](game/index.html)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
