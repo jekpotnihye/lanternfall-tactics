@@ -1,0 +1,148 @@
+'use strict';
+/* Lanternfall — static design data: terrain, unit classes, missions. */
+const LF = window.LF = {};
+LF.W = 1280; LF.H = 720;
+LF.BOARD = { x: 28, y: 84, tile: 63, cols: 12, rows: 9 };
+LF.PANEL_X = 806;
+
+LF.TERRAIN = {
+  '.': { name: 'Meadow', cost: 1, def: 0, cover: 0, pass: true },
+  'F': { name: 'Lanternwood', cost: 2, def: 2, cover: 20, pass: true },
+  'H': { name: 'High Stones', cost: 2, def: 1, cover: 0, pass: true, high: true },
+  'W': { name: 'Sunken Channel', cost: 99, def: 0, cover: 0, pass: false },
+  'B': { name: 'Rope Bridge', cost: 1, def: 0, cover: 0, pass: true },
+  'R': { name: 'Broken Ruin', cost: 99, def: 0, cover: 0, pass: false },
+  'S': { name: 'Lantern Shrine', cost: 1, def: 2, cover: 10, pass: true, shrine: true },
+};
+
+/* Five heroes, five enemy kinds. Every class: distinct silhouette, weapon, ability. */
+LF.CLASSES = {
+  warden: { label: 'Warden', side: 'hero', hp: 36, move: 4, rMin: 1, rMax: 1, atk: 11, def: 5, spd: 6,
+    color: '#2e7fb8', accent: '#ffd166', ability: 'Shield Slam', cd: 3,
+    abilityText: 'Slam a foe: damage + STUN (skips its turn).',
+    blurb: 'Armoured anchor. Holds bridges, breaks charges.' },
+  lancer: { label: 'Lancer', side: 'hero', hp: 28, move: 5, rMin: 1, rMax: 2, atk: 10, def: 3, spd: 8,
+    color: '#1fa08a', accent: '#ffe9a8', ability: 'Piercing Line', cd: 3,
+    abilityText: 'Spear through a row/column: hits every foe in line.',
+    blurb: 'Fast spear. Reach 2, loves a straight line of foes.' },
+  archer: { label: 'Archer', side: 'hero', hp: 23, move: 4, rMin: 2, rMax: 3, atk: 10, def: 2, spd: 9,
+    color: '#58a83c', accent: '#fff3b0', ability: 'Lantern Volley', cd: 3,
+    abilityText: 'Rain arrows on a tile: splash to neighbours.',
+    blurb: 'Range 2–3. Hills extend her aim; forests hide her.' },
+  mage: { label: 'Embermage', side: 'hero', hp: 22, move: 4, rMin: 1, rMax: 2, atk: 12, def: 1, spd: 7,
+    color: '#8b4fc4', accent: '#ffb347', ability: 'Sunburst', cd: 3,
+    abilityText: 'Blast a tile (radius 1) and set foes BURNING.',
+    blurb: 'Fragile artillery. Area damage plus burn over time.' },
+  mender: { label: 'Mender', side: 'hero', hp: 25, move: 4, rMin: 1, rMax: 2, atk: 7, def: 2, spd: 8,
+    color: '#e0e6f2', accent: '#ffcf5c', ability: 'Kindle Mend', cd: 2,
+    abilityText: 'Heal an ally 15 HP within range 3. Lantern shield +4.',
+    blurb: 'Keeps the line lit. Heals, shields, still pokes.' },
+  husk: { label: 'Husk', side: 'enemy', hp: 21, move: 4, rMin: 1, rMax: 1, atk: 9, def: 2, spd: 5,
+    color: '#6b5570', accent: '#e8e3d5', ability: 'Gnaw', cd: 3,
+    abilityText: 'Bites and festers: target burns.',
+    blurb: 'Drowned villager, still walking the causeway.' },
+  spitter: { label: 'Spitter', side: 'enemy', hp: 18, move: 4, rMin: 2, rMax: 3, atk: 8, def: 1, spd: 6,
+    color: '#7a9a2e', accent: '#d8f26e', ability: 'Acid Glob', cd: 3,
+    abilityText: 'Splashing acid glob, range 2–3.',
+    blurb: 'Keeps its distance and spits over the water.' },
+  brute: { label: 'Brute', side: 'enemy', hp: 40, move: 3, rMin: 1, rMax: 1, atk: 13, def: 4, spd: 3,
+    color: '#9c4a3c', accent: '#f2c14e', ability: 'Bell Slam', cd: 3,
+    abilityText: 'Slams the ground: hits all adjacent heroes.',
+    blurb: 'A chapel door with arms. Slow, enormous.' },
+  wraith: { label: 'Wraith', side: 'enemy', hp: 20, move: 6, rMin: 1, rMax: 1, atk: 10, def: 1, spd: 9,
+    color: '#3d4a7a', accent: '#bfe3ff', ability: 'Cold Drain', cd: 3,
+    abilityText: 'Drains HP and heals itself.',
+    blurb: 'First in the turn order. Hunts your back line.' },
+  bellkeeper: { label: 'THE BELLKEEPER', side: 'enemy', hp: 64, move: 3, rMin: 1, rMax: 2, atk: 14, def: 5, spd: 4,
+    color: '#4a2c5a', accent: '#ffd166', ability: 'Drowned Toll', cd: 3, boss: true,
+    abilityText: 'Tolls the sunken bell: radius-2 blast around it.',
+    blurb: 'It rings for every lantern it has put out.' },
+};
+
+const HEROES = [
+  ['warden', 'Bram'], ['lancer', 'Sera'], ['archer', 'Pip'], ['mage', 'Noor'], ['mender', 'Alba'],
+];
+
+LF.MISSIONS = [
+  {
+    name: '1 · The Causeway Lanterns', short: 'Causeway',
+    objective: 'Defeat all 5 foes — light the causeway again.',
+    intro: 'Husks shamble out of the channel mist. Hold the bridge, use the wood for cover.',
+    map: [
+      '....FF......',
+      '..F....WW...',
+      '.....F.WW.F.',
+      '..H....BB...',
+      '....S..WW..F',
+      '..F....WW...',
+      '.....H.WW.F.',
+      '..F....WW...',
+      '....FF......',
+    ],
+    heroes: [[1, 4], [2, 3], [1, 2], [2, 5], [1, 6]],
+    foes: [['husk', 'Husk', 8, 3], ['husk', 'Husk', 9, 5], ['spitter', 'Spitter', 10, 2],
+           ['husk', 'Husk', 10, 6], ['wraith', 'Wraith', 8, 7]],
+  },
+  {
+    name: '2 · Ruins of the Ferry Court', short: 'Ferry Court',
+    objective: 'Defeat all 7 foes among the broken arches.',
+    intro: 'Ruins split the court into lanes. Lancers and mages love a lane full of foes.',
+    map: [
+      '..F..R....F.',
+      '....RR..H...',
+      '.H....F...F.',
+      '....R....R..',
+      '..S.R..S....',
+      '....R....R..',
+      '.F....F...H.',
+      '...H..RR....',
+      '..F....R..F.',
+    ],
+    heroes: [[1, 4], [2, 2], [0, 3], [2, 6], [0, 5]],
+    foes: [['husk', 'Husk', 8, 4], ['brute', 'Brute', 9, 3], ['spitter', 'Spitter', 10, 1],
+           ['wraith', 'Wraith', 7, 6], ['husk', 'Husk', 10, 6], ['spitter', 'Spitter', 11, 4],
+           ['husk', 'Husk', 8, 7]],
+  },
+  {
+    name: '3 · The Drowning Shrines', short: 'Shrines',
+    objective: 'Defeat all 8 foes. Shrines heal whoever stands on them.',
+    intro: 'Two channels, two bridges, one shrine worth fighting over. Mind the spitters.',
+    map: [
+      '..F.WW...F..',
+      '....WW.H....',
+      '.H..BB..F...',
+      '....WW......',
+      '..F.WW.S.F..',
+      '....WW......',
+      '.F..BB..H...',
+      '....WW.F....',
+      '..H.WW...F..',
+    ],
+    heroes: [[1, 4], [2, 3], [0, 2], [2, 5], [0, 6]],
+    foes: [['husk', 'Husk', 8, 2], ['spitter', 'Spitter', 10, 1], ['brute', 'Brute', 9, 4],
+           ['wraith', 'Wraith', 8, 6], ['husk', 'Husk', 10, 7], ['spitter', 'Spitter', 11, 5],
+           ['husk', 'Husk', 7, 3], ['wraith', 'Wraith', 9, 8]],
+  },
+  {
+    name: '4 · The Sunken Bell', short: 'Sunken Bell',
+    objective: 'Defeat THE BELLKEEPER. Its toll blasts radius 2 — spread out!',
+    intro: 'The bell tolls under black water. Kill the keeper, whatever else still stands.',
+    map: [
+      '.F...RR...F.',
+      '....H....H..',
+      '..F......F..',
+      '....R..R....',
+      '.H...SS...H.',
+      '....R..R....',
+      '..F......F..',
+      '....H....H..',
+      '.F...RR...F.',
+    ],
+    heroes: [[1, 4], [2, 3], [0, 2], [2, 5], [0, 6]],
+    foes: [['bellkeeper', 'Bellkeeper', 9, 4], ['brute', 'Brute', 8, 2], ['wraith', 'Wraith', 8, 6],
+           ['spitter', 'Spitter', 11, 2], ['spitter', 'Spitter', 11, 6], ['husk', 'Husk', 7, 4],
+           ['husk', 'Husk', 10, 4]],
+    boss: true,
+  },
+];
+LF.HERO_ROSTER = HEROES;
